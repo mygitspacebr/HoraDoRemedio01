@@ -314,23 +314,23 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 31) {
             val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
             if (!alarmManager.canScheduleExactAlarms()) {
-                missing.add("Permitir alarmes exatos (para tocar na hora certa)") {
+                missing.add("Permitir alarmes exatos (para tocar na hora certa)" to {
                     startActivity(
                         Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
                             .setData(Uri.parse("package:$packageName"))
                     )
-                }
+                })
             }
         }
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            missing.add("Permitir notificações") { requestNotificationPermission() }
+            missing.add("Permitir notificações" to { requestNotificationPermission() })
         }
         val power = getSystemService(Context.POWER_SERVICE) as PowerManager
         if (!power.isIgnoringBatteryOptimizations(packageName)) {
-            missing.add("Ignorar otimização de bateria (recomendado)") {
+            missing.add("Ignorar otimização de bateria (recomendado)" to {
                 try {
                     startActivity(
                         Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
@@ -338,7 +338,7 @@ class MainActivity : AppCompatActivity() {
                     )
                 } catch (e: Exception) {
                     startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                }
+                })
             }
         }
 
