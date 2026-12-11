@@ -36,3 +36,12 @@ decodificada pelo workflow), para o APK novo instalar por cima do anterior
 sem perder os medicamentos. Por isso este repositório deve ficar **privado**.
 
 Dados guardados só no aparelho (SharedPreferences), sem conta e sem nuvem.
+
+## Como testar
+
+1. Instale o APK do artefato `app-debug-apk` da build mais recente.
+2. Adicione um medicamento de teste com horário para daqui a 2 minutos.
+3. Bloqueie a tela e aguarde: deve abrir a tela do alarme com som e vibração.
+4. Teste **Adiar 10 min** e, na volta, **Tomei**.
+5. Reinicie o celular e confira se o próximo alarme continua agendado
+   (a tela principal mostra a próxima tomada).
