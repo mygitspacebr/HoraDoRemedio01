@@ -1,0 +1,38 @@
+# Hora do Remédio
+
+App Android de lembrete de medicamento, feito do zero (Kotlin).
+
+## O que faz (v1.0)
+
+- Adicionar medicamento com nome, dose (opcional) e os horários de cada tomada
+- Editar, excluir e ativar/desativar cada medicamento
+- Na hora marcada: tela de alarme com o nome do medicamento, som em repetição
+  e vibração, com botões **Tomei** e **Adiar 10 min**
+- Som do alerta escolhível entre os sons de alarme do aparelho (com teste)
+- Mostra a próxima tomada na tela principal
+
+## Bateria e reinicialização
+
+O app **não fica rodando em segundo plano**: ele agenda os alarmes no
+`AlarmManager` do Android (`setAlarmClock`) e só acorda na hora da tomada.
+Entre uma tomada e outra, o consumo é praticamente zero.
+
+Ao reiniciar o celular, o `BootReceiver` reagenda todos os alarmes
+automaticamente (também ao mudar hora/fuso e ao atualizar o app).
+
+## Permissões pedidas na tela principal (só as que faltarem)
+
+- Alarmes exatos (Android 12+) — para tocar na hora certa
+- Notificações (Android 13+)
+- Ignorar otimização de bateria (recomendado)
+
+## Build
+
+Compilado pelo GitHub Actions (workflow `build-apk.yml`), como o Cat Mini Print.
+O APK sai em **Actions → run → artefato `app-debug-apk`**.
+
+A assinatura usa uma chave fixa de depuração (`app/debug.keystore.b64`,
+decodificada pelo workflow), para o APK novo instalar por cima do anterior
+sem perder os medicamentos. Por isso este repositório deve ficar **privado**.
+
+Dados guardados só no aparelho (SharedPreferences), sem conta e sem nuvem.
