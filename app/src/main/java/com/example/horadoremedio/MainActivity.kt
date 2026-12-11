@@ -338,8 +338,7 @@ class MainActivity : AppCompatActivity() {
                     )
                 } catch (e: Exception) {
                     startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                })
-            }
+                }})
         }
 
         if (missing.isNotEmpty()) {
