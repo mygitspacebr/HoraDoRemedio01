@@ -2,7 +2,7 @@
 
 App Android de lembrete de medicamento, feito do zero (Kotlin).
 
-## O que faz (v1.0)
+## O que faz (v1.1)
 
 - Adicionar medicamento com nome, dose (opcional) e os horários de cada tomada
 - Editar, excluir e ativar/desativar cada medicamento
@@ -10,6 +10,12 @@ App Android de lembrete de medicamento, feito do zero (Kotlin).
   e vibração, com botões **Tomei** e **Adiar 10 min**
 - Som do alerta escolhível entre os sons de alarme do aparelho (com teste)
 - Mostra a próxima tomada na tela principal
+- Menu de três pontinhos: Configurações, Ajuda e Sobre
+- Configurações: som do alerta, vibração liga/desliga, tempo de adiamento
+  (10, 15, 20 ou 30 min), backup e permissões
+- Backup em JSON (`HdoRem-aaaammdd-hhmmss.json`) com medicamentos e
+  configurações, para troca de celular
+- Botões e interruptores verde-azulados; seta de Voltar nas telas internas
 
 ## Bateria e reinicialização
 

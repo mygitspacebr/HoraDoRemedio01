@@ -2,7 +2,6 @@ package com.example.horadoremedio
 
 import android.app.TimePickerDialog
 import android.os.Bundle
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -30,11 +29,10 @@ class EditMedicationActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(20), dp(20), dp(20))
         }
-        root.addView(TextView(this).apply {
-            text = if (existing == null) "Adicionar medicamento" else "Editar medicamento"
-            textSize = 24f
-            setPadding(0, 0, 0, dp(16))
-        })
+        root.addView(headerWithBack(
+            this,
+            if (existing == null) "Adicionar medicamento" else "Editar medicamento"
+        ) { finish() })
 
         root.addView(label("Nome do medicamento"))
         nameInput = EditText(this).apply {
@@ -55,19 +53,16 @@ class EditMedicationActivity : AppCompatActivity() {
         root.addView(label("Horários das tomadas"))
         timesContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(timesContainer)
-        root.addView(Button(this).apply {
-            text = "+  Adicionar horário"
+        root.addView(styledButton(this, "+  Adicionar horário").apply {
             setOnClickListener { pickTime() }
         }, matchWidth(topMargin = dp(8)))
 
-        root.addView(Button(this).apply {
-            text = "Salvar"
+        root.addView(styledButton(this, "Salvar").apply {
             textSize = 18f
             setPadding(dp(16), dp(14), dp(16), dp(14))
             setOnClickListener { save() }
         }, matchWidth(topMargin = dp(28)))
-        root.addView(Button(this).apply {
-            text = "Cancelar"
+        root.addView(styledButton(this, "Cancelar").apply {
             setOnClickListener { finish() }
         }, matchWidth(topMargin = dp(8)))
 
@@ -91,8 +86,7 @@ class EditMedicationActivity : AppCompatActivity() {
                 textSize = 20f
                 setPadding(0, dp(10), 0, dp(10))
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(Button(this).apply {
-                text = "Remover"
+            row.addView(styledButton(this, "Remover").apply {
                 setOnClickListener {
                     times.remove(time)
                     refreshTimes()
@@ -159,14 +153,6 @@ class EditMedicationActivity : AppCompatActivity() {
         textSize = 15f
         setPadding(0, dp(16), 0, dp(4))
     }
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun matchWidth(topMargin: Int = 0): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { this.topMargin = topMargin }
 
     companion object {
         const val EXTRA_MED_ID = "med_id"

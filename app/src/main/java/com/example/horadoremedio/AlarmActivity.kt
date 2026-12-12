@@ -14,7 +14,6 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.Gravity
 import android.view.WindowManager
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -74,18 +73,17 @@ class AlarmActivity : AppCompatActivity() {
             setPadding(0, 0, 0, dp(32))
         }
 
-        val takenButton = Button(this).apply {
-            text = "✓  Tomei"
+        val takenButton = styledButton(this, "✓  Tomei").apply {
             textSize = 22f
             setPadding(dp(24), dp(18), dp(24), dp(18))
             setOnClickListener { finishAlarm() }
         }
-        val snoozeButton = Button(this).apply {
-            text = "Adiar 10 min"
+        val snoozeMinutes = MedicationStore.snoozeMinutes(this)
+        val snoozeButton = styledButton(this, "Adiar $snoozeMinutes min").apply {
             textSize = 18f
             setPadding(dp(24), dp(14), dp(24), dp(14))
             setOnClickListener {
-                med?.let { AlarmScheduler.snooze(this@AlarmActivity, it, time) }
+                med?.let { AlarmScheduler.snooze(this@AlarmActivity, it, time, snoozeMinutes) }
                 finishAlarm()
             }
         }
@@ -134,7 +132,7 @@ class AlarmActivity : AppCompatActivity() {
         } catch (e: Exception) {
             // Sem som disponível, a vibração e a tela continuam avisando.
         }
-        try {
+        if (MedicationStore.vibrateEnabled(this)) try {
             @Suppress("DEPRECATION")
             vibrator = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
             val pattern = longArrayOf(0, 600, 400, 600, 400)
@@ -178,11 +176,4 @@ class AlarmActivity : AppCompatActivity() {
         // Não faz nada: é preciso tocar em "Tomei" ou "Adiar 10 min".
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun matchWidth(topMargin: Int = 0): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { this.topMargin = topMargin }
 }

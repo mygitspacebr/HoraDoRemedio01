@@ -23,6 +23,8 @@ object MedicationStore {
     private const val PREFS = "hora_do_remedio"
     private const val KEY_MEDS = "medicamentos"
     private const val KEY_SOUND = "som_alerta"
+    private const val KEY_VIBRATE = "vibrar"
+    private const val KEY_SNOOZE = "adiamento_min"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -81,5 +83,81 @@ object MedicationStore {
 
     fun setSoundUri(context: Context, uri: Uri?) {
         prefs(context).edit().putString(KEY_SOUND, uri?.toString() ?: "").apply()
+    }
+
+    /** Vibrar na tela de aviso da tomada (padrão: ligado). */
+    fun vibrateEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_VIBRATE, true)
+
+    fun setVibrateEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_VIBRATE, enabled).apply()
+    }
+
+    /** Tempo do "Adiar", em minutos: 10, 15, 20 ou 30 (padrão: 10). */
+    fun snoozeMinutes(context: Context): Int =
+        prefs(context).getInt(KEY_SNOOZE, 10)
+
+    fun setSnoozeMinutes(context: Context, minutes: Int) {
+        prefs(context).edit().putInt(KEY_SNOOZE, minutes).apply()
+    }
+
+    /** Backup em JSON: medicamentos e configurações, para troca de celular. */
+    fun exportJson(context: Context): String {
+        val medsArray = JSONArray()
+        for (med in load(context)) {
+            medsArray.put(JSONObject().apply {
+                put("id", med.id)
+                put("nome", med.name)
+                put("dose", med.dose)
+                put("horarios", JSONArray(med.times.sorted()))
+                put("ativo", med.enabled)
+            })
+        }
+        val root = JSONObject().apply {
+            put("app", "Hora do Remédio")
+            put("versaoBackup", 1)
+            put("medicamentos", medsArray)
+            put("configuracoes", JSONObject().apply {
+                put("somAlerta", prefs(context).getString(KEY_SOUND, "") ?: "")
+                put("vibrar", vibrateEnabled(context))
+                put("adiamentoMin", snoozeMinutes(context))
+            })
+        }
+        return root.toString(2)
+    }
+
+    /**
+     * Importa um backup, substituindo medicamentos e configurações.
+     * Devolve quantos medicamentos foram importados.
+     * Quem chama deve cancelar os alarmes antigos antes e reagendar depois.
+     */
+    fun importJson(context: Context, text: String): Int {
+        val root = JSONObject(text)
+        val medsArray = root.getJSONArray("medicamentos")
+        val meds = mutableListOf<Medication>()
+        for (i in 0 until medsArray.length()) {
+            val obj = medsArray.getJSONObject(i)
+            val timesArray = obj.optJSONArray("horarios") ?: JSONArray()
+            val times = mutableListOf<String>()
+            for (j in 0 until timesArray.length()) times.add(timesArray.getString(j))
+            meds.add(
+                Medication(
+                    id = obj.optLong("id", System.currentTimeMillis() + i),
+                    name = obj.optString("nome"),
+                    dose = obj.optString("dose"),
+                    times = times.sorted(),
+                    enabled = obj.optBoolean("ativo", true)
+                )
+            )
+        }
+        save(context, meds)
+        root.optJSONObject("configuracoes")?.let { config ->
+            prefs(context).edit()
+                .putString(KEY_SOUND, config.optString("somAlerta", ""))
+                .putBoolean(KEY_VIBRATE, config.optBoolean("vibrar", true))
+                .putInt(KEY_SNOOZE, config.optInt("adiamentoMin", 10))
+                .apply()
+        }
+        return meds.size
     }
 }
