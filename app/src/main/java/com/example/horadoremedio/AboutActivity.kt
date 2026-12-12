@@ -33,6 +33,7 @@ class AboutActivity : AppCompatActivity() {
         root.addView(TextView(this).apply {
             text = "Hora do Remédio"
             textSize = 22f
+            gravity = Gravity.CENTER
             setPadding(0, dp(16), 0, 0)
         })
 
@@ -45,17 +46,20 @@ class AboutActivity : AppCompatActivity() {
         root.addView(TextView(this).apply {
             text = "Versão $version"
             textSize = 16f
+            gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
         })
 
         root.addView(TextView(this).apply {
             text = "Criação: Ricardo Barabas"
             textSize = 16f
+            gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         })
         root.addView(TextView(this).apply {
             text = "Código: Muse IA"
             textSize = 16f
+            gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
         })
 
@@ -63,6 +67,7 @@ class AboutActivity : AppCompatActivity() {
         root.addView(TextView(this).apply {
             text = if (year == 2026) "© 2026" else "© 2026–$year"
             textSize = 16f
+            gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         })
 
