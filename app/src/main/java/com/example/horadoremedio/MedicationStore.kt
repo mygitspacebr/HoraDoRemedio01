@@ -25,6 +25,10 @@ object MedicationStore {
     private const val KEY_SOUND = "som_alerta"
     private const val KEY_VIBRATE = "vibrar"
     private const val KEY_SNOOZE = "adiamento_min"
+    private const val KEY_ALERT_TYPE = "tipo_aviso"
+
+    const val ALERT_FULL_SCREEN = "tela_cheia"
+    const val ALERT_POPUP = "popup"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -101,6 +105,14 @@ object MedicationStore {
         prefs(context).edit().putInt(KEY_SNOOZE, minutes).apply()
     }
 
+    /** Tipo de aviso: tela cheia (som repetindo) ou pop-up (som uma vez). */
+    fun alertType(context: Context): String =
+        prefs(context).getString(KEY_ALERT_TYPE, ALERT_FULL_SCREEN) ?: ALERT_FULL_SCREEN
+
+    fun setAlertType(context: Context, type: String) {
+        prefs(context).edit().putString(KEY_ALERT_TYPE, type).apply()
+    }
+
     /** Backup em JSON: medicamentos e configurações, para troca de celular. */
     fun exportJson(context: Context): String {
         val medsArray = JSONArray()
@@ -121,6 +133,7 @@ object MedicationStore {
                 put("somAlerta", prefs(context).getString(KEY_SOUND, "") ?: "")
                 put("vibrar", vibrateEnabled(context))
                 put("adiamentoMin", snoozeMinutes(context))
+                put("tipoAviso", alertType(context))
             })
         }
         return root.toString(2)
@@ -156,6 +169,7 @@ object MedicationStore {
                 .putString(KEY_SOUND, config.optString("somAlerta", ""))
                 .putBoolean(KEY_VIBRATE, config.optBoolean("vibrar", true))
                 .putInt(KEY_SNOOZE, config.optInt("adiamentoMin", 10))
+                .putString(KEY_ALERT_TYPE, config.optString("tipoAviso", ALERT_FULL_SCREEN))
                 .apply()
         }
         return meds.size

@@ -19,6 +19,7 @@ object AlarmScheduler {
     const val EXTRA_MED_ID = "med_id"
     const val EXTRA_TIME = "horario"
     const val EXTRA_SNOOZE = "adiado"
+    const val EXTRA_POPUP = "popup"
 
     /** Código único por medicamento + horário (e outro para o "adiar"). */
     fun requestCode(medId: Long, time: String, snooze: Boolean = false): Int {

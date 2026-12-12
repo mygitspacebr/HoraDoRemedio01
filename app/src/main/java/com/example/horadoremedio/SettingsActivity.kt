@@ -34,7 +34,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Configurações: som do alerta, vibração, tempo de adiamento,
+ * Configurações: tipo de aviso, som do alerta, vibração, tempo de adiamento,
  * backup (exportar/importar) e permissões.
  */
 class SettingsActivity : AppCompatActivity() {
@@ -75,6 +75,45 @@ class SettingsActivity : AppCompatActivity() {
         }
         root.addView(headerWithBack(this, "Configurações") { finish() })
 
+        // ---- Tipo de aviso ----
+        root.addView(sectionTitle("Tipo de aviso"))
+        val alertTypes = listOf(
+            MedicationStore.ALERT_FULL_SCREEN to "Tela cheia (som repetindo)",
+            MedicationStore.ALERT_POPUP to "Pop-up (som uma vez)"
+        )
+        val alertSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@SettingsActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                alertTypes.map { it.second }
+            )
+            setSelection(
+                alertTypes.indexOfFirst {
+                    it.first == MedicationStore.alertType(this@SettingsActivity)
+                }.coerceAtLeast(0)
+            )
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?, view: View?, position: Int, id: Long
+                ) {
+                    MedicationStore.setAlertType(
+                        this@SettingsActivity, alertTypes[position].first
+                    )
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) { }
+            }
+        }
+        root.addView(alertSpinner, matchWidth())
+        root.addView(TextView(this).apply {
+            text = "Tela cheia: abre a tela do aviso e repete o som até você " +
+                "tocar em Tomei ou Adiar. Pop-up: mostra uma faixa no topo da " +
+                "tela, toca o som uma vez e fica na barra de notificações com " +
+                "os botões Tomei e Adiar."
+            textSize = 13f
+            setPadding(0, dp(8), 0, 0)
+        })
+
         // ---- Som do alerta ----
         root.addView(sectionTitle("Som do alerta"))
         soundNameView = TextView(this).apply { textSize = 16f }
@@ -98,7 +137,7 @@ class SettingsActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         vibrateRow.addView(TextView(this).apply {
-            text = "Vibrar na tela de aviso da tomada"
+            text = "Vibrar no aviso da tomada"
             textSize = 16f
         }, weightParams())
         vibrateRow.addView(Switch(this).apply {

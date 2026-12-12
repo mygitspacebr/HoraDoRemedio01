@@ -112,7 +112,12 @@ class AlarmActivity : AppCompatActivity() {
         val dose = med?.dose?.takeIf { it.isNotBlank() }
         doseView.text = listOfNotNull(dose, time.takeIf { it.isNotBlank() })
             .joinToString("  •  ")
-        startSound()
+        // Vindo do pop-up, o som já tocou uma vez: a tela abre em silêncio.
+        if (intent.getBooleanExtra(AlarmScheduler.EXTRA_POPUP, false)) {
+            stopSound()
+        } else {
+            startSound()
+        }
     }
 
     private fun startSound() {
