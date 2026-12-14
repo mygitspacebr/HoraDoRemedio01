@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -58,6 +59,10 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    private val pickSoundFile = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) saveSoundFile(uri) }
+
     private val exportLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri -> if (uri != null) exportBackup(uri) }
@@ -73,7 +78,6 @@ class SettingsActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(20), dp(20), dp(20))
         }
-        root.addView(headerWithBack(this, "Configurações") { finish() })
 
         // ---- Tipo de aviso ----
         root.addView(sectionTitle("Tipo de aviso"))
@@ -129,6 +133,18 @@ class SettingsActivity : AppCompatActivity() {
             setOnClickListener { testSound() }
         }, weightParams(leftMargin = dp(12)))
         root.addView(soundButtons)
+        root.addView(styledButton(this, "Escolher arquivo de áudio...").apply {
+            setOnClickListener {
+                pickSoundFile.launch(arrayOf("audio/*"))
+            }
+        }, matchWidth(topMargin = dp(8)))
+        root.addView(TextView(this).apply {
+            text = "Use um arquivo de qualquer pasta (MP3, OGG, M4A, WAV...). " +
+                "O app guarda uma cópia dele, então o som continua funcionando " +
+                "mesmo se o arquivo original for apagado, e ele vai junto no backup."
+            textSize = 13f
+            setPadding(0, dp(8), 0, 0)
+        })
 
         // ---- Vibração ----
         root.addView(sectionTitle("Vibração"))
@@ -214,7 +230,7 @@ class SettingsActivity : AppCompatActivity() {
             setPadding(0, dp(24), 0, 0)
         })
 
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(screenWithFixedHeader(this, "Configurações", root) { finish() })
     }
 
     override fun onResume() {
@@ -232,6 +248,10 @@ class SettingsActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ som
 
     private fun refreshSoundName() {
+        MedicationStore.customSoundName(this)?.let { name ->
+            soundNameView.text = name
+            return
+        }
         val uri = MedicationStore.soundUri(this)
         val title = try {
             RingtoneManager.getRingtone(this, uri)?.getTitle(this)
@@ -239,6 +259,34 @@ class SettingsActivity : AppCompatActivity() {
             null
         }
         soundNameView.text = title ?: "Som de alarme padrão"
+    }
+
+    private fun saveSoundFile(uri: Uri) {
+        try {
+            var name = "Arquivo de áudio"
+            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (index >= 0 && cursor.moveToFirst()) {
+                    cursor.getString(index)?.let { name = it }
+                }
+            }
+            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: throw IllegalStateException("Arquivo vazio.")
+            if (bytes.isEmpty()) throw IllegalStateException("Arquivo vazio.")
+            if (bytes.size > 20 * 1024 * 1024) {
+                Toast.makeText(
+                    this, "Arquivo muito grande (máximo 20 MB)", Toast.LENGTH_LONG
+                ).show()
+                return
+            }
+            MedicationStore.setCustomSound(this, name, bytes)
+            refreshSoundName()
+            Toast.makeText(this, "Som do alerta atualizado", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(
+                this, "Não consegui usar esse arquivo: ${e.message}", Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun openSoundPicker() {

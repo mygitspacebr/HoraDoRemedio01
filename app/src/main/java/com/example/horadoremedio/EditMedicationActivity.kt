@@ -29,11 +29,6 @@ class EditMedicationActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(20), dp(20), dp(20))
         }
-        root.addView(headerWithBack(
-            this,
-            if (existing == null) "Adicionar medicamento" else "Editar medicamento"
-        ) { finish() })
-
         root.addView(label("Nome do medicamento"))
         nameInput = EditText(this).apply {
             hint = "Ex.: Losartana"
@@ -66,7 +61,11 @@ class EditMedicationActivity : AppCompatActivity() {
             setOnClickListener { finish() }
         }, matchWidth(topMargin = dp(8)))
 
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(screenWithFixedHeader(
+            this,
+            if (existing == null) "Adicionar medicamento" else "Editar medicamento",
+            root
+        ) { finish() })
         refreshTimes()
     }
 
@@ -86,27 +85,40 @@ class EditMedicationActivity : AppCompatActivity() {
                 textSize = 20f
                 setPadding(0, dp(10), 0, dp(10))
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(styledButton(this, "Editar").apply {
+                setOnClickListener { pickTime(time) }
+            })
             row.addView(styledButton(this, "Remover").apply {
                 setOnClickListener {
                     times.remove(time)
                     refreshTimes()
                 }
-            })
+            }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { leftMargin = dp(8) })
             timesContainer.addView(row)
         }
     }
 
-    private fun pickTime() {
+    /** Adiciona um horário novo ou, se [editing] vier preenchido, altera esse horário. */
+    private fun pickTime(editing: String? = null) {
         val now = Calendar.getInstance()
+        val (startHour, startMinute) = if (editing != null) {
+            AlarmScheduler.parse(editing)
+        } else {
+            now.get(Calendar.HOUR_OF_DAY) to now.get(Calendar.MINUTE)
+        }
         TimePickerDialog(
             this,
             { _, hour, minute ->
                 val time = "%02d:%02d".format(hour, minute)
+                if (editing != null) times.remove(editing)
                 if (time !in times) times.add(time)
                 refreshTimes()
             },
-            now.get(Calendar.HOUR_OF_DAY),
-            now.get(Calendar.MINUTE),
+            startHour,
+            startMinute,
             true // formato 24 h
         ).show()
     }

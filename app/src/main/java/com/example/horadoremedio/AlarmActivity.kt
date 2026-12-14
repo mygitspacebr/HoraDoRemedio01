@@ -21,7 +21,7 @@ import androidx.appcompat.app.AppCompatActivity
 /**
  * Tela do alarme: mostra qual medicamento tomar, toca o som escolhido
  * (em repetição, no volume de alarme) e vibra, até tocar em
- * "Tomei" ou "Adiar 10 min".
+ * "Tomei", "Adiar" ou "Pular esta dose".
  */
 class AlarmActivity : AppCompatActivity() {
 
@@ -91,8 +91,17 @@ class AlarmActivity : AppCompatActivity() {
         root.addView(label)
         root.addView(titleView)
         root.addView(doseView)
+        // Pular: encerra o aviso sem tomar e sem adiar; a próxima
+        // tomada (amanhã, neste horário) continua agendada.
+        val skipButton = styledButton(this, "Pular esta dose").apply {
+            textSize = 18f
+            setPadding(dp(24), dp(14), dp(24), dp(14))
+            setOnClickListener { finishAlarm() }
+        }
+
         root.addView(takenButton, matchWidth())
         root.addView(snoozeButton, matchWidth(topMargin = dp(16)))
+        root.addView(skipButton, matchWidth(topMargin = dp(16)))
         setContentView(root)
 
         showMedication(intent)
@@ -178,7 +187,7 @@ class AlarmActivity : AppCompatActivity() {
 
     @Deprecated("Evita fechar o alarme sem querer pelo botão Voltar")
     override fun onBackPressed() {
-        // Não faz nada: é preciso tocar em "Tomei" ou "Adiar 10 min".
+        // Não faz nada: é preciso tocar em "Tomei", "Adiar" ou "Pular esta dose".
     }
 
 }

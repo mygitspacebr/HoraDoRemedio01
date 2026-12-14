@@ -168,6 +168,10 @@ class AlarmReceiver : BroadcastReceiver() {
                 android.R.drawable.ic_lock_idle_alarm, "Adiar $snoozeMinutes min",
                 actionPending(context, med, time, ActionReceiver.ACTION_SNOOZE, 2)
             )
+            .addAction(
+                android.R.drawable.ic_menu_close_clear_cancel, "Pular",
+                actionPending(context, med, time, ActionReceiver.ACTION_SKIP, 3)
+            )
             .build()
         manager.notify(AlarmScheduler.requestCode(med.id, time), notification)
     }
@@ -193,7 +197,7 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 }
 
-/** Botões Tomei/Adiar da notificação pop-up. */
+/** Botões Tomei/Adiar/Pular da notificação pop-up. */
 class ActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -207,11 +211,13 @@ class ActionReceiver : BroadcastReceiver() {
             val med = MedicationStore.find(context, medId) ?: return
             AlarmScheduler.snooze(context, med, time, MedicationStore.snoozeMinutes(context))
         }
-        // ACTION_TAKEN: só encerra o aviso; a tomada de amanhã já está agendada.
+        // ACTION_TAKEN e ACTION_SKIP: só encerram o aviso, sem adiar;
+        // a tomada de amanhã neste horário já está agendada.
     }
 
     companion object {
         const val ACTION_TAKEN = "com.example.horadoremedio.TOMEI"
         const val ACTION_SNOOZE = "com.example.horadoremedio.ADIAR"
+        const val ACTION_SKIP = "com.example.horadoremedio.PULAR"
     }
 }

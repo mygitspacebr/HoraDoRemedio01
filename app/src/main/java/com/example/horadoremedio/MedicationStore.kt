@@ -3,6 +3,8 @@ package com.example.horadoremedio
 import android.content.Context
 import android.media.RingtoneManager
 import android.net.Uri
+import android.util.Base64
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -26,6 +28,8 @@ object MedicationStore {
     private const val KEY_VIBRATE = "vibrar"
     private const val KEY_SNOOZE = "adiamento_min"
     private const val KEY_ALERT_TYPE = "tipo_aviso"
+    private const val KEY_SOUND_FILE_NAME = "som_arquivo_nome"
+    private const val CUSTOM_SOUND_FILE = "som_alerta_personalizado"
 
     const val ALERT_FULL_SCREEN = "tela_cheia"
     const val ALERT_POPUP = "popup"
@@ -79,6 +83,9 @@ object MedicationStore {
 
     /** URI do som de alerta escolhido; padrão = som de alarme do aparelho. */
     fun soundUri(context: Context): Uri {
+        // Arquivo escolhido pelo usuário: a cópia guardada no app tem prioridade.
+        val custom = customSoundFile(context)
+        if (custom.exists() && custom.length() > 0) return Uri.fromFile(custom)
         val saved = prefs(context).getString(KEY_SOUND, null)
         if (!saved.isNullOrEmpty()) return Uri.parse(saved)
         return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
@@ -86,7 +93,32 @@ object MedicationStore {
     }
 
     fun setSoundUri(context: Context, uri: Uri?) {
+        // Escolher um som do aparelho substitui o arquivo personalizado.
+        clearCustomSound(context)
         prefs(context).edit().putString(KEY_SOUND, uri?.toString() ?: "").apply()
+    }
+
+    private fun customSoundFile(context: Context): File =
+        File(context.filesDir, CUSTOM_SOUND_FILE)
+
+    /** Nome do arquivo de som escolhido pelo usuário, ou null se não houver. */
+    fun customSoundName(context: Context): String? {
+        val name = prefs(context).getString(KEY_SOUND_FILE_NAME, null)
+        return if (!name.isNullOrEmpty() && customSoundFile(context).exists()) name else null
+    }
+
+    /**
+     * Guarda uma cópia do arquivo de áudio escolhido em qualquer pasta,
+     * para o som continuar funcionando mesmo se o original for apagado.
+     */
+    fun setCustomSound(context: Context, name: String, bytes: ByteArray) {
+        customSoundFile(context).writeBytes(bytes)
+        prefs(context).edit().putString(KEY_SOUND_FILE_NAME, name).apply()
+    }
+
+    private fun clearCustomSound(context: Context) {
+        try { customSoundFile(context).delete() } catch (e: Exception) { }
+        prefs(context).edit().remove(KEY_SOUND_FILE_NAME).apply()
     }
 
     /** Vibrar na tela de aviso da tomada (padrão: ligado). */
@@ -134,6 +166,15 @@ object MedicationStore {
                 put("vibrar", vibrateEnabled(context))
                 put("adiamentoMin", snoozeMinutes(context))
                 put("tipoAviso", alertType(context))
+                customSoundName(context)?.let { name ->
+                    put("somArquivoNome", name)
+                    put(
+                        "somArquivoBase64",
+                        Base64.encodeToString(
+                            customSoundFile(context).readBytes(), Base64.NO_WRAP
+                        )
+                    )
+                }
             })
         }
         return root.toString(2)
@@ -171,6 +212,15 @@ object MedicationStore {
                 .putInt(KEY_SNOOZE, config.optInt("adiamentoMin", 10))
                 .putString(KEY_ALERT_TYPE, config.optString("tipoAviso", ALERT_FULL_SCREEN))
                 .apply()
+            val soundName = config.optString("somArquivoNome", "")
+            val soundBase64 = config.optString("somArquivoBase64", "")
+            if (soundName.isNotEmpty() && soundBase64.isNotEmpty()) {
+                setCustomSound(
+                    context, soundName, Base64.decode(soundBase64, Base64.NO_WRAP)
+                )
+            } else {
+                clearCustomSound(context)
+            }
         }
         return meds.size
     }

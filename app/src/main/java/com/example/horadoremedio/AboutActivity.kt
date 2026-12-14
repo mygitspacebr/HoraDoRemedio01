@@ -19,11 +19,6 @@ class AboutActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
         }
-        root.addView(headerWithBack(this, "Sobre") { finish() },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ))
 
         root.addView(ImageView(this).apply {
             setImageResource(R.mipmap.ic_launcher)
@@ -71,6 +66,6 @@ class AboutActivity : AppCompatActivity() {
             setPadding(0, dp(24), 0, 0)
         })
 
-        setContentView(root)
+        setContentView(screenWithFixedHeader(this, "Sobre", root) { finish() })
     }
 }

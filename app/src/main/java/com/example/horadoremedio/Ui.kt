@@ -6,7 +6,9 @@ import android.graphics.Color
 import android.view.Gravity
 import android.widget.Button
 import android.widget.ImageButton
+import android.view.View
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 
@@ -67,3 +69,25 @@ fun matchWidth(topMargin: Int = 0): LinearLayout.LayoutParams =
 fun weightParams(leftMargin: Int = 0): LinearLayout.LayoutParams =
     LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         .apply { this.leftMargin = leftMargin }
+
+/**
+ * Tela interna com cabeçalho fixo: a seta de Voltar e o nome da tela
+ * ficam parados no topo e só o conteúdo rola embaixo deles.
+ */
+fun screenWithFixedHeader(
+    context: Context, title: String, content: LinearLayout, onBack: () -> Unit
+): LinearLayout {
+    val outer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    val header = headerWithBack(context, title, onBack).apply {
+        setPadding(context.dp(12), context.dp(12), context.dp(20), context.dp(8))
+    }
+    outer.addView(header, matchWidth())
+    outer.addView(View(context).apply {
+        setBackgroundColor(Color.rgb(220, 220, 220))
+    }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(1)))
+    outer.addView(
+        ScrollView(context).apply { addView(content) },
+        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+    )
+    return outer
+}
